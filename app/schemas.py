@@ -2,9 +2,22 @@
 
 from __future__ import annotations
 
+from typing import Optional
+
 from pydantic import BaseModel, Field, field_validator, model_validator
 
 from .scheduler import MAX_BATCHES, MAX_EVALUATIONS
+
+
+class AdvanceRequest(BaseModel):
+    """advance 也接受 JSON body 传 seconds；查询参数优先。
+
+    不加 ge 约束：非正秒数统一由路由返回与旧接口一致的 400。
+    """
+
+    seconds: Optional[int] = Field(
+        default=None, description="推进的模拟秒数（正整数）"
+    )
 
 
 class EvaluationInput(BaseModel):

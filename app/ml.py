@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass
+from typing import Optional
 
 import numpy as np
 
@@ -97,11 +98,15 @@ def reference_uninterrupted(num_batches: int) -> np.ndarray:
 
 @dataclass
 class Checkpoint:
-    """内存中的检查点状态；同时落盘一份 .npz 作为本地检查点证据。"""
+    """内存中的检查点状态；同时落盘一份 .npz 作为本地检查点证据。
+
+    换出再恢复后，清单中只保留编号/批次数/路径，``weights`` 为 ``None``；
+    评测执行时仍按原路径从磁盘加载，不改变“评测前真实读盘”的语义。
+    """
 
     checkpoint_id: int
     batches_trained: int
-    weights: np.ndarray
+    weights: Optional[np.ndarray]
     path: str
 
     def to_summary(self) -> dict:
